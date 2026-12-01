@@ -1,0 +1,43 @@
+{
+  "rules": {
+"aegis_cm": {
+  "users": {
+    ".read": "auth != null",
+    ".indexOn": ["t"],
+    "$u": {
+      ".write": "auth != null && (auth.uid === $u || (data.exists() && !newData.exists() && data.child('t').val() < now - 1296000000))",
+      ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
+      "t": {},
+      "$other": { ".validate": false }
+    }
+  },
+  "inbox": {
+    "$to": {
+      ".read": "auth != null && auth.uid === $to",
+      "$slot": {
+        ".write": "auth != null && (auth.uid === $to || (!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && data.child('t').val() < now - 1209600000))",
+        ".validate": "($slot === 'a' || $slot === 'b' || $slot === 'c') && newData.hasChildren(['d','t','f','s']) && newData.child('d').isString() && newData.child('d').val().length <= 16000 && newData.child('t').isNumber() && newData.child('f').val() === auth.uid && newData.child('s').isString() && newData.child('s').val().length <= 60",
+        "d": {}, "t": {}, "f": {}, "s": {},
+        "$other": { ".validate": false }
+      }
+    }
+  },
+  "sent": {
+    ".read": "auth != null",
+    ".indexOn": ["t"],
+    "$id": {
+      ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && data.child('t').val() < now - 2592000000))",
+      ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && $id.length <= 60",
+      "t": {},
+      "$other": { ".validate": false }
+    }
+  },
+  "reports": {
+    "$r": {
+      ".write": "auth != null && !data.exists() && newData.exists()",
+      ".validate": "newData.hasChildren(['s','t','x']) && newData.child('x').isString() && newData.child('x').val().length <= 1600"
+    }
+  }
+}
+  }
+}
